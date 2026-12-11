@@ -8,7 +8,6 @@
 
   // Template colours (from the spreadsheet).
   var C = {
-    dark: [47, 62, 70],      // 2F3E46  section title
     head: [230, 236, 239],   // E6ECEF  table header
     stripe: [245, 247, 248], // F5F7F8  every other row
     offFill: [253, 242, 242],// FDF2F2  OFF / leave rows
@@ -87,24 +86,8 @@
       }
     }));
 
-    var leaveBody = report.leaves.length
-      ? report.leaves.map(function (l) { return [l.date, l.type, l.hours, l.notes]; })
-      : [[{ content: 'No leave this month', colSpan: 4, styles: { textColor: [120, 120, 120], fontStyle: 'italic' } }]];
-
     doc.autoTable(Object.assign({}, base, {
       startY: doc.lastAutoTable.finalY + 6,
-      head: [
-        [{ content: 'LEAVE SUMMARY (' + report.monthUpper + ')', colSpan: 4, styles: { fillColor: C.dark, textColor: [255, 255, 255] } }],
-        ['Date', 'Type', 'Hours', 'Notes']
-      ],
-      body: leaveBody,
-      foot: [['TOTAL LEAVE', report.leaveDaysLabel, '', report.leaveHoursLabel]],
-      columnStyles: { 0: { cellWidth: 42 }, 1: { cellWidth: 40 }, 2: { cellWidth: 30 } },
-      rowPageBreak: 'avoid'
-    }));
-
-    doc.autoTable(Object.assign({}, base, {
-      startY: doc.lastAutoTable.finalY + 5,
       body: [[
         { content: 'GRAND TOTAL', styles: { fillColor: C.total, fontStyle: 'bold' } },
         { content: report.grandTotal, styles: { fontStyle: 'bold' } }
@@ -129,7 +112,7 @@
 
     function run(text, o) {
       o = o || {};
-      return new D.TextRun({ text: String(text == null ? '' : text), bold: !!o.bold, italics: !!o.italics, color: o.color || hex(C.text), size: o.size || SIZE, font: FONT });
+      return new D.TextRun({ text: String(text == null ? '' : text), bold: !!o.bold, color: o.color || hex(C.text), size: o.size || SIZE, font: FONT });
     }
 
     function cell(text, width, o) {
@@ -191,29 +174,7 @@
       ]
     });
 
-    // Leave summary
-    var lw = [2400, 2300, 1700, USABLE - 2400 - 2300 - 1700];
-    var leaveRows = [
-      new D.TableRow({ children: [cell('LEAVE SUMMARY (' + report.monthUpper + ')', USABLE, { span: 4, bold: true, fill: C.dark, color: 'FFFFFF' })] }),
-      new D.TableRow({ children: ['Date', 'Type', 'Hours', 'Notes'].map(function (h, i) { return cell(h, lw[i], { bold: true, fill: C.head }); }) })
-    ];
-    if (report.leaves.length) {
-      report.leaves.forEach(function (l) {
-        leaveRows.push(new D.TableRow({ children: [cell(l.date, lw[0]), cell(l.type, lw[1]), cell(l.hours, lw[2]), cell(l.notes, lw[3])] }));
-      });
-    } else {
-      leaveRows.push(new D.TableRow({ children: [cell('No leave this month', USABLE, { span: 4, italics: true, color: '787878' })] }));
-    }
-    leaveRows.push(new D.TableRow({
-      children: [
-        cell('TOTAL LEAVE', lw[0], { bold: true, fill: C.head }),
-        cell(report.leaveDaysLabel, lw[1], { bold: true, fill: C.head }),
-        cell('', lw[2], { fill: C.head }),
-        cell(report.leaveHoursLabel, lw[3], { bold: true, fill: C.head })
-      ]
-    }));
-
-    // Grand total (right side, like the template)
+    // Grand total (right side, like the template): work hours + leave hours
     var gw = [USABLE - 5800, 2200, 3600];
     var none = { style: D.BorderStyle.NONE, size: 0, color: 'FFFFFF' };
     var grand = new D.Table({
@@ -259,8 +220,6 @@
           }),
           table(mw, [head].concat(body, [foot])),
           gap(200),
-          table(lw, leaveRows),
-          gap(160),
           grand
         ]
       }]

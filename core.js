@@ -73,12 +73,6 @@
     return m + ' min';
   }
 
-  /** "08:00" */
-  function fmtClock(mins) {
-    mins = Math.round(mins);
-    return pad2(Math.floor(mins / 60)) + ':' + pad2(mins % 60);
-  }
-
   /** 8 -> "8", 7.5 -> "7.5" */
   function fmtNum(n) {
     return String(Math.round(n * 100) / 100);
@@ -123,7 +117,6 @@
     var n = daysInMonth(year, month);
     var monthName = MONTHS[month - 1];
     var rows = [];
-    var leaves = [];
     for (var d = 1; d <= n; d++) {
       var e = days[d];
       if (!e) { rows.push({ lp: d, line: '', shift: '', total: '', comment: '', kind: 'empty' }); continue; }
@@ -139,14 +132,7 @@
           kind: 'work'
         });
       } else if (e.status === 'leave') {
-        var lh = leaveHoursOf(e, settings);
         rows.push({ lp: d, line: 'OFF', shift: '-', total: '', comment: e.comment || 'LEAVE', kind: 'leave' });
-        leaves.push({
-          date: monthName + ' ' + d,
-          type: 'Leave',
-          hours: fmtClock(lh * 60),
-          notes: fmtNum(lh) + ' Hr'
-        });
       } else {
         rows.push({ lp: d, line: 'OFF', shift: '-', total: '', comment: e.comment || 'OFF', kind: 'off' });
       }
@@ -157,15 +143,11 @@
       name: (settings.name || '').trim(),
       dateLabel: monthName + ' 1-' + n + ', ' + year,
       monthName: monthName,
-      monthUpper: monthName.toUpperCase(),
       year: year,
       month: month,
       rows: rows,
       totalWork: fmtLong(t.work),
-      leaves: leaves,
-      leaveDaysLabel: t.leaveDays + (t.leaveDays === 1 ? ' Day' : ' Days'),
-      leaveHoursLabel: fmtNum(t.leave / 60) + ' hours',
-      grandTotal: fmtLong(t.grand),
+      grandTotal: fmtLong(t.grand), // work + leave hours
       totals: t
     };
   }
@@ -187,7 +169,6 @@
     endsNextDay: endsNextDay,
     fmtLong: fmtLong,
     fmtShort: fmtShort,
-    fmtClock: fmtClock,
     fmtNum: fmtNum,
     leaveHoursOf: leaveHoursOf,
     entryMinutes: entryMinutes,

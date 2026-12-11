@@ -1,6 +1,6 @@
 /* Offline support: keeps the app and the export libraries on the phone.
    After changing any app file, bump VERSION so phones pick up the new files. */
-var VERSION = 'mw-v1';
+var VERSION = 'mw-v2';
 var FILES = [
   './',
   'index.html',
